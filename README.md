@@ -1,38 +1,40 @@
 # Image Paste for LinkedIn
 
-Расширение для Chrome позволяет добавить изображение в пост через ⌘V на macOS или Ctrl+V на Windows и Linux. Оно работает в поле текста и в пустом окне загрузки изображений.
+**English** · [Русский](README.ru.md)
 
-## Как пользоваться
+Paste a screenshot into a LinkedIn post with **⌘V** on macOS or **Ctrl+V** on Windows and Linux. This Chrome extension opens LinkedIn’s image preview so you can review the attachment before adding it to your post.
 
-1. Скопируйте скриншот или выберите «Копировать изображение» в браузере.
-2. Создайте пост в LinkedIn. Поставьте курсор в текст поста и вставьте картинку. Если уже открыто окно Media, вставьте туда. Если поверх него открыт системный выбор файла, сначала закройте его клавишей Esc.
-3. Проверьте изображение в предпросмотре. Нажмите Next, когда захотите добавить его в пост.
+## Install in Chrome
 
-Расширение оставляет подтверждение вложения, публикацию и выбор времени за вами. Текст, ссылки, комментарии и личные сообщения обрабатывает сам LinkedIn.
+1. Clone this repository or choose **Code → Download ZIP** on GitHub and extract the archive.
+2. Open `chrome://extensions` in the Chrome profile you use for LinkedIn.
+3. Turn on **Developer mode**, click **Load unpacked**, and select the [`src` folder](src) that contains `manifest.json`.
+4. Open LinkedIn in a new tab. If you already have LinkedIn open, save any unfinished post before refreshing the tab.
 
-## Установка из папки
+Keep the extension folder in place. After updating the files, reload the extension on `chrome://extensions` and refresh LinkedIn. You can disable the extension using the toggle on its card.
 
-1. Откройте `chrome://extensions` в нужном профиле Chrome.
-2. Включите режим разработчика (Developer mode).
-3. Нажмите «Загрузить распакованное расширение» (Load unpacked). Выберите папку `src` этого проекта. Если используете архив, распакуйте его и выберите папку с `manifest.json`.
-4. Откройте LinkedIn в новой вкладке. Для уже открытой вкладки нужно обновить страницу. Сначала сохраните незавершённый пост.
+## Paste an image
 
-Папка должна оставаться на месте. После изменений кода перезагрузите расширение в `chrome://extensions` и обновите вкладку LinkedIn. Для отключения используйте переключатель на карточке расширения.
+1. Copy a screenshot to your clipboard or right-click an image in your browser and choose **Copy image**.
+2. Start a LinkedIn post. Click in the text field and paste. You can also paste into the empty **Media** dialog. If your system’s file picker is open, press **Esc** first.
+3. Review the image and click **Next** when you’re ready to attach it.
 
-## Границы первой версии
+You decide when to publish or schedule the post. LinkedIn handles pasted text and links as usual. The extension leaves comments and private messages alone.
 
-- Поддерживается одно изображение за вставку. Форматы совпадают с полем загрузки LinkedIn — PNG, JPEG, GIF, WebP, AVIF и BMP. В буфере должен быть сам файл изображения. Если скопирован адрес, он вставится как текст.
-- В открытом предпросмотре расширение не заменяет картинку и не добавляет следующую. Для дополнительных изображений используйте штатную кнопку Add.
-- Если LinkedIn изменит разметку и вставка перестанет работать, останется доступна обычная загрузка.
+## Supported images and limits
 
-## Устройство
+- Paste one image at a time. Supported formats are PNG, JPEG, GIF, WebP, AVIF, and BMP. If you copy an image address, LinkedIn receives the URL as text.
+- Once a preview is open, pasting won’t replace the image or add another one. Use LinkedIn’s **Add** button for more images.
+- If LinkedIn changes its editor and pasting stops working, use **Upload from computer**.
 
-[Manifest V3](src/manifest.json) подключает [скрипт](src/content.js) только на `https://www.linkedin.com/*`. Он получает файл из события вставки, находит редактор поста и передаёт изображение в область перетаскивания. Если сайт сам вызывает выбор файла, скрипт может передать изображение прямо в соответствующее поле. При неоднозначном выборе скрипт не подставляет файл наугад.
+## How it works and privacy
 
-Скрипт не запрашивает постоянного доступа к буферу обмена, не сохраняет картинки и не отправляет сетевых запросов. LinkedIn получает файл для обработки так же, как при обычной загрузке. Передача на сервер LinkedIn возможна уже при предпросмотре.
+The [Manifest V3 configuration](src/manifest.json) loads a [content script](src/content.js) only on `https://www.linkedin.com/*`. When you paste an image, the script passes the file to LinkedIn’s drop area or file input. If it can’t identify the right file input, it won’t guess.
 
-## Проверка без публикации
+The extension only reads the image during the paste event. It doesn’t request ongoing clipboard access, store images, or make network requests. LinkedIn may upload the image to its servers as soon as the preview opens.
 
-Откройте [локальную проверку](lab/check.html) в Chrome и нажмите «Проверить сценарии». Страница подключает тот же скрипт, что и расширение, и имитирует окна LinkedIn. Кнопка «Открыть пустой пост» позволяет попробовать вставку вручную. Сборка и установка зависимостей не нужны.
+## Try it without publishing
 
-Для проверки на сайте откройте новый пустой пост. Вставьте скриншот прямо в текст и убедитесь, что появилось одно изображение, а кнопка Next доступна. Повторите с открытым окном Media. Остановитесь до нажатия Next.
+**Locally**, open [`lab/check.html`](lab/check.html) from your downloaded copy in Chrome. Click **Проверить сценарии** (Run checks) or **Открыть пустой пост** (Open a blank post) to try pasting manually. The page runs the extension’s script in a mock editor. No build or dependencies are required.
+
+**On LinkedIn**, start a blank post and paste a screenshot into the text field. Look for a single preview and an enabled **Next** button. Stop before clicking **Next**. Repeat with the empty **Media** dialog already open.
