@@ -35,6 +35,4 @@ The extension only reads the image during the paste event. It doesn’t request 
 
 ## Try it without publishing
 
-**Locally**, open [`lab/check.html`](lab/check.html) from your downloaded copy in Chrome. Click **Проверить сценарии** (Run checks) or **Открыть пустой пост** (Open a blank post) to try pasting manually. The page runs the extension’s script in a mock editor. No build or dependencies are required.
-
-**On LinkedIn**, start a blank post and paste a screenshot into the text field. Look for a single preview and an enabled **Next** button. Stop before clicking **Next**. Repeat with the empty **Media** dialog already open.
+Start a blank post on LinkedIn and paste a screenshot into the text field. Look for a single preview and an enabled **Next** button. Stop before clicking **Next**. Repeat with the empty **Media** dialog already open.
