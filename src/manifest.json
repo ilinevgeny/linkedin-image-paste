@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Image Paste for LinkedIn",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Paste a screenshot into a LinkedIn post with Ctrl+V or ⌘V. Preview and confirm the image in LinkedIn.",
   "icons": {
     "16": "icons/16.png",

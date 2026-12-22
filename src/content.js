@@ -14,29 +14,46 @@
     );
   }
 
+  function addPhotoButton(dialog) {
+    // The composer has a different "+" that opens a menu of post types.
+    // Only the photo preview has a picture and Duplicate / Delete controls.
+    if (!dialog.querySelector('figure img') ||
+        !dialog.querySelector('button:has(svg[id^="file-copy-outline-"]), button[aria-label="Duplicate"]') ||
+        !dialog.querySelector('button:has(svg[id^="trash-outline-"]), button[aria-label="Delete"]')) return;
+    return dialog.querySelector(
+      'button[aria-haspopup="dialog"]:has(svg[id^="plus-outline-"]), ' +
+      'button[aria-haspopup="dialog"][aria-label="Add"]'
+    );
+  }
+
   function destination(target) {
     if (!(target instanceof Element)) return;
     const composer = document.querySelector('dialog[open]:has(' + editor + ')');
     if (!composer) return;
 
-    // After a click on blank space Chrome can target the body for a paste.
-    const dialog = target.closest('dialog[open]');
-    const zone = target === document.body
-      ? document.querySelector('dialog:modal ' + dropZone)
-      : dialog?.querySelector(dropZone);
-    if (zone && !target.closest('input, textarea, [contenteditable="true"], [role="textbox"]')) {
-      return { composer, zone };
+    // After adding a photo LinkedIn can leave focus on the document body.
+    const dialog = target === document.body
+      ? [...document.querySelectorAll('dialog:modal')].at(-1)
+      : target.closest('dialog[open]');
+    if (!dialog) return;
+    let button;
+    if (dialog === composer) {
+      if (!target.closest(editor)) return;
+      button = mediaButton(composer);
+    } else {
+      if (target.closest('input, textarea, [contenteditable]:not([contenteditable="false"]), [role="textbox"]')) return;
+      const zone = dialog.querySelector(dropZone);
+      if (zone) return { composer, zone };
+      button = addPhotoButton(dialog);
     }
-    if (dialog !== composer || !target.closest(editor)) return;
-    const button = mediaButton(composer);
-    if (button && !button.disabled && button.getAttribute('aria-disabled') !== 'true') {
-      return { composer, button };
-    }
+    if (!button || button.matches(':disabled, [aria-disabled="true"]')) return;
+    return { composer, button, gallery: dialog === composer ? null : dialog };
   }
 
   function isMediaInput(element) {
     return element instanceof HTMLInputElement && element.type === 'file' && element.multiple &&
-      element.accept.includes('image/png') && element.accept.includes('video/') && !element.disabled;
+      (element.accept.includes('image/png') || element.accept.includes('image/*')) &&
+      element.accept.includes('video/') && !element.disabled;
   }
 
   function selectFile(input, transfer) {
@@ -65,7 +82,7 @@
     setTimeout(() => hint.remove(), 5000);
   }
 
-  async function attach({ composer, button, zone }, transfer) {
+  async function attach({ composer, button, gallery, zone }, transfer) {
     // LinkedIn can leave old file inputs on the page after the editor closes.
     const previous = new Set(button ? document.querySelectorAll('input[type="file"]') : []);
     let picker;
@@ -83,17 +100,20 @@
         do {
           await wait(50);
           if (!composer.open || !composer.isConnected) return;
-          zone = document.querySelector('dialog[open] ' + dropZone);
+          if (gallery && (!gallery.open || !gallery.isConnected)) return;
+          zone = gallery ? gallery.querySelector(dropZone) : document.querySelector('dialog[open] ' + dropZone);
         } while (!zone && performance.now() < deadline);
+        // Add opens a new drop area and can trigger a picker just after rendering it.
+        if (gallery && zone && !picker) await wait(100);
       } finally {
         window.removeEventListener('click', interceptPicker, true);
       }
     }
 
-    if (!zone) return showHint(composer);
+    if (!zone) return showHint(gallery || composer);
     const dialog = zone.closest('dialog[open]');
     if (!dialog || !zone.isConnected) return;
-    if (picker?.isConnected) {
+    if (!gallery && picker?.isConnected) {
       selectFile(picker, transfer);
     } else {
       const accepted = drop(zone, transfer);
@@ -101,7 +121,7 @@
       if (!accepted) {
         await wait(500);
         if (!zone.isConnected || !dialog.open || zone.querySelector('button:disabled')) return;
-        const inputs = [...document.querySelectorAll('input[type="file"]')]
+        const inputs = picker?.isConnected ? [picker] : [...document.querySelectorAll('input[type="file"]')]
           .filter(input => isMediaInput(input) && !previous.has(input));
         if (inputs.length !== 1) return showHint(dialog);
         selectFile(inputs[0], transfer);
@@ -128,7 +148,7 @@
     if (busy) return;
     busy = true;
     attach(target, transfer)
-      .catch(() => showHint(document.querySelector('dialog[open] ' + dropZone)?.closest('dialog') || target.composer))
+      .catch(() => showHint(target.gallery || document.querySelector('dialog[open] ' + dropZone)?.closest('dialog') || target.composer))
       .finally(() => { busy = false; });
   }, true);
 })();
